@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Database Lookup</title>
+  <!-- Google Fonts: Space Grotesk (Bold Headlines) & Space Mono (Monospaced details) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --pink: #d83a85;
+      --navy: #2d388a;
+      --bg-pink-line: #f4e8eb;
+      --card-bg: #fcf9f9;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #fdfafb;
+      background-image: 
+        linear-gradient(var(--bg-pink-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-pink-line) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 3px solid var(--navy);
+      border-radius: 20px;
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 6px 6px 0px var(--navy);
+      text-align: center;
+      position: relative;
+    }
+
+    .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--navy);
+      text-decoration: underline;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.8rem;
+      color: var(--pink);
+      line-height: 1;
+      margin-bottom: 12px;
+      letter-spacing: -1px;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: var(--navy);
+      color: var(--white);
+      font-family: 'Space Grotesk', sans-serif;
+      padding: 6px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+      transform: rotate(-1.5deg);
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.95rem;
+      outline: none;
+      background: var(--white);
+      color: var(--navy);
+      text-align: center;
+    }
+
+    input::placeholder {
+      color: #999;
+    }
+
+    input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(216, 58, 133, 0.15);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background-color: var(--pink);
+      color: var(--white);
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0px var(--navy);
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--navy);
+    }
+
+    button:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--navy);
+    }
+
+    #result {
+      margin-top: 24px;
+      padding: 14px;
+      border-radius: 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 2px solid var(--navy);
+      display: none;
+      word-break: break-word;
+    }
+
+    .found {
+      background-color: var(--navy);
+      color: var(--white);
+      display: block !important;
+    }
+
+    .not-found {
+      background-color: var(--pink);
+      color: var(--white);
+      display: block !important;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      font-size: 0.75rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <span class="tag">@csu.baksu</span>
+    <h1>CSU<br>BAKSU</h1>
+    <div class="badge">verification system</div>
+
+    <div class="input-group">
+      <input type="text" id="searchInput" placeholder="Enter ID or Full Name...">
+    </div>
+
+    <button onclick="checkDatabase()">Check Database →</button>
+
+    <div id="result"></div>
+
+  </div>
+
+  <script>
+    // Updated Database with 132 Records
+    const database = [
+  { id: "261-04819", name: "BATUMBAKAL, Mark Anthony R." },
+  { id: "241-07392", name: "DIMAGIBA, Alyssa Mae C." },
+  { id: "251-01948", name: "MAKAPAGALTULOG, John Carlo B." },
+  { id: "261-08274", name: "KULANGSAARUGA, Stephanie Joy D." },
+  { id: "241-05610", name: "TAMADNATAMAD, Christian Paul E." },
+  { id: "251-09382", name: "MALAKASKUMUHA, Angela Nicole F." },
+  { id: "261-03491", name: "WALANGPERA, Joshua Emmanuel G." },
+  { id: "241-06128", name: "BUNTISSAKANIN, Camille Rose H." },
+  { id: "251-04753", name: "KULANGSATULOG, Rafael Antonio I." },
+  { id: "261-09014", name: "PANTALONBUTAS, Katrina Louise J." },
+  { id: "241-02837", name: "MAGANDASADILIM, Gabriel Luis K." },
+  { id: "251-06591", name: "SUMPANGEX, Bianca Therese L." },
+  { id: "261-07184", name: "UTANGKALIMUTAN, Miguel Angelo M." },
+  { id: "241-08426", name: "BALIKBAYANBOX, Patricia Anne N." },
+  { id: "251-03917", name: "MABUHOKANGKILIKILI, Adrian Josef O." },
+  { id: "261-05263", name: "LAGINGLATE, Jasmine Claire P." },
+  { id: "241-09741", name: "HINDINALIGO, Nathaniel Jude Q." },
+  { id: "251-01482", name: "SABAWANGUTAK, Erika Denise R." },
+  { id: "261-06839", name: "TAENGKALABAW, Tristan Kyle S." },
+  { id: "241-04195", name: "GUTOMNANAMAN, Samantha Jade T." },
+  { id: "251-08604", name: "BAHONGMEDYAS, Paolo Lorenzo U." },
+  { id: "261-02578", name: "TULOGMANTIKA, Shaira Nicole V." },
+  { id: "241-07931", name: "KAPEISLIFE, Jerome Francis W." },
+  { id: "251-05129", name: "MARITESPRO, Trisha Elaine X." },
+  { id: "261-08462", name: "WALANGJOWA, Kenneth Ryan Y." },
+  { id: "241-03684", name: "SEENZONED, Mikaela Joy Z." },
+  { id: "251-09215", name: "GHOSTERNGTAON, Darren John A." },
+  { id: "261-04973", name: "CHISMISPAMORE, Christine Joy B." },
+  { id: "241-06418", name: "SAKITLIKOD, Lance Gabriel C." },
+  { id: "251-02746", name: "KULANGOTSAPADER, Janelle Marie D." },
+  { id: "261-07529", name: "MABIGATANGKAMAY, Benedict Louis E." },
+  { id: "241-08193", name: "KALBOSAGITNA, Nadine Claire F." },
+  { id: "251-04380", name: "BILBILOVERLOAD, Cedrick James G." },
+  { id: "261-09641", name: "SIRAANGZIPPER, Francesca Mae H." },
+  { id: "241-05827", name: "PALAMUNIN, Vince Patrick I." },
+  { id: "251-07194", name: "TAKOTSAIPIS, Kyla Maureen J." },
+  { id: "261-03850", name: "MAASIMPASASUKA, Carlo Miguel K." },
+  { id: "241-09412", name: "BAGONGGISING, Angelica Mae L." },
+  { id: "251-06278", name: "PANOTSAHARAP, Elijah Dominic M." },
+  { id: "261-01739", name: "LUHANGBUWAYA, Alyssa Grace N." },
+  { id: "241-04561", name: "MATAKAWSAKANIN, Marcus Daniel O." },
+  { id: "251-08934", name: "HINDINAGFLUSH, Hannah Mae P." },
+  { id: "261-06318", name: "SUMBONGSANANAY, Liam Alexander Q." },
+  { id: "241-02195", name: "BAWALUMUTANG, Camille Joy R." },
+  { id: "251-07462", name: "MALAKIANGULO, Ethan Nathaniel S." },
+  { id: "261-05984", name: "TIKTOKDANCER, Sophia Claire T." },
+  { id: "241-08753", name: "LOWBATLAGI, Gabriel Luis U." },
+  { id: "251-03291", name: "WALANGSIGNAL, Chloe Isabelle V." },
+  { id: "261-09147", name: "TAMBAYSAKANTO, Lucas Matteo W." },
+  { id: "241-06820", name: "SINUNGALINGMONGEX, Mia Beatrice X." },
+  { id: "251-04916", name: "DIMALIGO, Julianne Nicole Y." },
+  { id: "261-07385", name: "BUKASNAANGDIET, Caleb Andre Z." },
+  { id: "241-05479", name: "WAGMOAKONGKAUSAPIN, Andrea Camille A." },
+  { id: "251-08164", name: "PUROCHISMIS, Noah Sebastian B." },
+  { id: "261-02943", name: "NAKALIMUTANANGSUKLI, Denise Marie C." },
+  { id: "241-07628", name: "TAKOTSAASWANG, Clarissa Faye D." },
+  { id: "251-06490", name: "MABAGALANGWIFI, Daniel Josef E." },
+  { id: "261-08812", name: "WALANGULAM, Katrina Mae F." },
+  { id: "241-03157", name: "LAGINGGUTOM, Sebastian Paul G." },
+  { id: "251-09538", name: "HINDIKOALAM, Bea Therese H." },
+  { id: "261-04269", name: "TULOGPAANGUTAK, Patrick Jude I." },
+  { id: "241-06941", name: "MAINGAYNGUMUYA, Clarisse Anne J." },
+  { id: "251-01875", name: "WALANGPAMASAHE, Kevin Ryan K." },
+  { id: "261-07904", name: "SUMPAANGALARMA, Nicole Joy L." },
+  { id: "241-05238", name: "PABIDANGKLASE, Justin Kyle M." },
+  { id: "251-08419", name: "LUTANGSAUMAGA, Rochelle Mae N." },
+  { id: "261-03672", name: "BAWALANGTANGA, Francis Angelo O." },
+  { id: "241-09184", name: "KULANGSAINOM, Angelica Rose P." },
+  { id: "251-04627", name: "SIRAANGPAYONG, Dominic Luis Q." },
+  { id: "261-06593", name: "WALANGBAON, Pauline Claire R." },
+  { id: "241-02749", name: "MALAKASANGHILIK, Jerome Patrick S." },
+  { id: "251-07815", name: "TAKOTSAIPISATDAGA, Marian Joy T." },
+  { id: "261-05180", name: "HINDINAGREREPLY, Christian Jude U." },
+  { id: "241-08362", name: "PANTAYANGKILAY, Vanessa Grace V." },
+  { id: "251-03594", name: "MABIGATANGDALAHIN, Anthony Ray W." },
+  { id: "261-09428", name: "WALANGTULOG, Kimberly Anne X." },
+  { id: "241-06173", name: "SUMBONGKITA, Emmanuel Paul Y." },
+  { id: "251-02486", name: "BAGONGSAHOD, Stephanie Rose Z." },
+  { id: "261-07241", name: "UBOSNAANGPERA, Rafael Jude A." },
+  { id: "241-04895", name: "KAPEANGALMUSAL, Camille Joy B." },
+  { id: "251-09137", name: "WALANGPAKE, Nathan Kyle C." },
+  { id: "261-03964", name: "MABAHONGHININGA, Patricia Mae D." },
+  { id: "241-07512", name: "LAGINGNALILIGAW, Gabriel Jose E." },
+  { id: "251-05728", name: "HINDIKUMILOS, Bianca Marie F." },
+  { id: "261-08695", name: "TAKOTSADILIM, Adrian Miguel G." },
+  { id: "241-03419", name: "SABOGANGBUHOK, Katrina Joy H." },
+  { id: "251-06843", name: "WALANGLOAD, Tristan Paul I." },
+  { id: "261-01957", name: "PUROSELFIELANG, Samantha Rose J." },
+  { id: "241-09680", name: "MABAGALMAGTYPE, Paolo Jude K." },
+  { id: "251-04192", name: "HINDINAGARAL, Shaira Mae L." },
+  { id: "261-05746", name: "KODIGOPAMORE, Jerome Luis M." },
+  { id: "241-08214", name: "WALANGSAGOT, Trisha Anne N." },
+  { id: "251-02968", name: "TULOGSAKLASE, Kenneth Jose O." },
+  { id: "261-06481", name: "BAWALANGMAINGAY, Mikaela Rose P." },
+  { id: "241-05397", name: "SUMPAANGMONDAY, Darren Paul Q." },
+  { id: "251-08724", name: "WEEKENDNAAGAD, Christine Mae R." },
+  { id: "261-04519", name: "WALANGASSIGNMENT, Lance Jude S." },
+  { id: "241-07163", name: "NAIWANANGID, Janelle Rose T." },
+  { id: "251-03845", name: "GUARDPAKIPAPASOK, Benedict Jose U." },
+  { id: "261-09312", name: "LAGINGNAGREREKLAMO, Nadine Anne V." },
+  { id: "241-06289", name: "MAASIMANGMUKHA, Cedrick Paul W." },
+  { id: "251-01653", name: "WALANGFILTER, Francesca Joy X." },
+  { id: "261-07840", name: "TAKOTSAEXAM, Vince Jude Y." },
+  { id: "241-04976", name: "PASADOBAKO, Kyla Rose Z." },
+  { id: "251-09481", name: "SINGKOPAMORE, Carlo Jose A." },
+  { id: "261-02614", name: "UNOPLEASE, Angelica Anne B." },
+  { id: "241-08539", name: "WALANGGROUPMATES, Elijah Paul C." },
+  { id: "251-05362", name: "AKOLANGGUMALAW, Alyssa Rose D." },
+  { id: "261-06927", name: "PABUHATSAKLASE, Marcus Jude E." },
+  { id: "241-03784", name: "HINDINAGAMBAG, Hannah Anne F." },
+  { id: "251-07619", name: "SEENLANGSA GC, Liam Jose G." },
+  { id: "261-04135", name: "WALANGAMBAG, Camille Rose H." },
+  { id: "241-09248", name: "LAGINGOFFLINE, Ethan Paul I." },
+  { id: "251-02591", name: "SIRAANGMIC, Sophia Anne J." },
+  { id: "261-08176", name: "MAHINAANGINTERNET, Gabriel Jude K." },
+  { id: "241-05843", name: "RECONNECTING, Chloe Rose L." },
+  { id: "251-06980", name: "WALANGKURYENTE, Lucas Jose M." },
+  { id: "261-03452", name: "BROWNTOUTNANAMAN, Mia Anne N." },
+  { id: "241-07496", name: "MAINITANGPANAHON, Julianne Rose O." },
+  { id: "251-04718", name: "WALANGAIRCON, Caleb Paul P." },
+  { id: "261-09583", name: "PAWISANAGAD, Andrea Jude Q." },
+  { id: "241-02367", name: "AMOYARAW, Noah Rose R." },
+  { id: "251-08329", name: "HINDINAGDEODORANT, Denise Anne S." },
+  { id: "261-05614", name: "TAKOTSATUBIG, Clarissa Jude T." },
+  { id: "241-06792", name: "MALAMIGANGTUBIG, Daniel Rose U." },
+  { id: "251-01936", name: "WALANGSHAMPOO, Katrina Anne V." },
+  { id: "261-07428", name: "SABONLANGSAPATNA, Sebastian Jude W." },
+  { id: "241-04351", name: "LAGINGNAWAWALA, Bea Rose X." },
+  { id: "251-08974", name: "NAWALANGPANYO, Patrick Anne Y." },
+  { id: "261-03189", name: "WALANGBALLPEN, Clarisse Jude Z." },
+  { id: "241-09725", name: "PAHIRAMNGPAPEL, Kevin Rose A." },
+  { id: "251-05418", name: "ISANGPIRASOLANG, Nicole Anne B." },
+  { id: "261-06853", name: "HINGIPAMORE, Justin Jude C." },
+  { id: "241-02864", name: "WALANGSARILINGGAMIT, Rochelle Rose D." },
+  { id: "251-07290", name: "MABIGATANG BAG, Francis Anne E." },
+  { id: "261-08437", name: "LAMANAYBATO, Angelica Jude F." },
+  { id: "241-05162", name: "WALANGLAMANANGWALLET, Dominic Rose G." },
+  { id: "251-09648", name: "BARYALANGMERON, Pauline Anne H." },
+  { id: "261-04791", name: "KULANGANGSUKLI, Jerome Jude I." },
+  { id: "241-07953", name: "MANONGBAYADPO, Marian Rose J." },
+  { id: "251-03627", name: "SAANBABABA, Christian Anne K." },
+  { id: "261-09184", name: "LAMPASNAKO, Vanessa Jude L." },
+  { id: "241-06439", name: "PARAPOPARA, Anthony Rose M." },
+  { id: "251-01894", name: "WALANGMASAKYAN, Kimberly Anne N." },
+  { id: "261-07562", name: "TRAFFICNANAMAN, Emmanuel Jude O." },
+  { id: "241-04680", name: "LATEULIT, Stephanie Rose P." },
+  { id: "251-08251", name: "MALAPITNAKO, Rafael Anne Q." },
+  { id: "261-03927", name: "KAKAGISINGLANG, Camille Jude R." },
+  { id: "241-09348", name: "WALANGALMUSAL, Nathan Rose S." },
+  { id: "251-05793", name: "GUTOMSAKLASE, Patricia Anne T." },
+  { id: "261-06215", name: "TUNOGANGTIYAN, Gabriel Jude U." },
+  { id: "241-02579", name: "RECESSNAAGAD, Bianca Rose V." },
+  { id: "251-07436", name: "LUNCHBREAKNA, Adrian Anne W." },
+  { id: "261-08764", name: "UWIANNA, Katrina Jude X." },
+  { id: "241-05918", name: "UWINATAYO, Tristan Rose Y." },
+  { id: "251-03482", name: "WAGNAMAGKLASE, Samantha Anne Z." },
+  { id: "261-07129", name: "WALANGPROF, Paolo Jude A." },
+  { id: "241-08645", name: "CANCELLEDANGKLASE, Shaira Rose B." },
+  { id: "251-04271", name: "SAYAANGBUHAY, Jerome Anne C." },
+  { id: "261-09836", name: "BAKASYONNA, Trisha Jude D." },
+  { id: "241-06394", name: "WALANGPASOK, Kenneth Rose E." },
+  { id: "251-01758", name: "SUSPENDED, Mikaela Anne F." },
+  { id: "261-05482", name: "BAGYOPAMORE, Darren Jude G." },
+  { id: "241-07819", name: "BAHASAKANTO, Christine Rose H." },
+  { id: "251-09264", name: "WALANGPAYONG, Lance Anne I." },
+  { id: "261-03745", name: "BASANGSISIW, Janelle Jude J." },
+  { id: "241-04528", name: "GINAWNAAGAD, Benedict Rose K." },
+  { id: "251-06891", name: "KAPEATMONAY, Nadine Anne L." },
+  { id: "261-08293", name: "SARAPMATULOG, Cedrick Jude M." },
+  { id: "241-02947", name: "HINDINABANGON, Francesca Rose N." },
+  { id: "251-07514", name: "SNOOZEULIT, Vince Anne O." },
+  { id: "261-06178", name: "LIMANGMINUTOPA, Kyla Jude P." },
+  { id: "241-08962", name: "TANGHALINA, Carlo Rose Q." },
+  { id: "251-05139", name: "WALANGORAS, Angelica Anne R." },
+  { id: "261-04386", name: "NAGMAMADALI, Elijah Jude S." },
+  { id: "241-07651", name: "NAIWANANGSUSI, Alyssa Rose T." },
+  { id: "251-03948", name: "SARADOANGPINTO, Marcus Anne U." },
+  { id: "261-09472", name: "AKYATSABAKOD, Hannah Jude V." },
+  { id: "241-05683", name: "HABOLNGASO, Liam Rose W." },
+  { id: "251-08427", name: "TAKBOULIT, Camille Anne X." },
+  { id: "261-02819", name: "HINGALNAHINGAL, Ethan Jude Y." },
+  { id: "241-06594", name: "UBOSANGHANGIN, Sophia Rose Z." },
+  { id: "251-01962", name: "TUBIGPLEASE, Gabriel Anne A." },
+  { id: "261-07348", name: "WALANGTUBIG, Chloe Jude B." },
+  { id: "241-04835", name: "IGIBPAMORE, Lucas Rose C." },
+  { id: "251-09174", name: "BUHATNGBALDE, Mia Anne D." },
+  { id: "261-05296", name: "SAKITKATAWAN, Julianne Jude E." },
+  { id: "241-08142", name: "MASAHEPLEASE, Caleb Rose F." }
+    ];
+
+    function checkDatabase() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const resultDiv = document.getElementById("result");
+
+      resultDiv.className = "";
+
+      if (query === "") {
+        resultDiv.textContent = "Please enter your ID or Name.";
+        resultDiv.className = "not-found";
+        return;
+      }
+
+      // Search matching ID or Partial Name match
+      const match = database.find(entry => 
+        entry.id.toLowerCase() === query || 
+        entry.name.toLowerCase().includes(query)
+      );
+
+      if (match) {
+        resultDiv.textContent = `MATCH FOUND: ${match.name} [ID: ${match.id}]`;
+        resultDiv.className = "found";
+      } else {
+        resultDiv.textContent = "404 NOT FOUND IN THE SYSTEM";
+        resultDiv.className = "not-found";
+      }
+    }
+  </script>
+
+</body>
+</html>
